@@ -1,0 +1,27 @@
+/* /social: a grid of ready-to-post images. */
+.social, .social-header { width: min(100% - 32px, 1080px); }
+.social { padding-bottom: 64px; }
+.social .dict-header { margin-top: 40px; }
+
+.social-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 40px 24px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.social-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.social-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.social-actions .btn { flex: 1 1 auto; padding: 0 12px; }
+.social-status { margin: 24px 0; color: var(--muted); }

@@ -16,6 +16,8 @@ Static pages plus Vercel serverless functions, with no build step. Words come fr
 | `api/word.js`, `api/page.js` | Word lookup (JSON), and the server-rendered word page with share tags |
 | `api/rate.js` | `POST {id, stars}`, one vote per hashed IP per word |
 | `api/og.js` | Share image for a word (`?slug=`), rendered with `@vercel/og` |
+| `api/social.js` | Instagram and Facebook image for a word as a JPEG: `?slug=&format=post` (1080x1350) or `story` (1080x1920) |
+| `social.html` | `/social`, an unlinked page to download those images and copy a caption |
 | `api/speak.js`, `api/audio.js` | Audio playback and download |
 | `api/export.js` | CSV export, `?key=` must match `EXPORT_KEY` |
 | `api/_lib/` | Redis client and word store (not routes) |
