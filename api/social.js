@@ -5,8 +5,7 @@
 import { ImageResponse } from '@vercel/og';
 import sharp from 'sharp';
 import { findById, findBySlug } from './_lib/store.js';
-import { el, layoutWord, loadFonts } from './_lib/sign.js';
-import { hyphenate } from '../assets/text.js';
+import { el, layoutWord, loadFonts, subSizeFor } from './_lib/sign.js';
 import { shorten } from '../assets/caption.js';
 
 const WIDTH = 1080;
@@ -17,43 +16,24 @@ const FORMATS = {
   // Instagram and Facebook lay their own controls over the top and bottom of a story.
   story: { height: 1920, top: 270, bottom: 350 }
 };
-const WORD_BOX = { width: 830, max: 176, min: 92, wrap: 88 };
-const BIG_ONE_LINE = 120;
-const BIG_WRAPS = [140, 124, 108];
+const WORD_BOX = { width: 846, max: 176, min: 92 };
 const MAX_DEFINITION = 230;
 
 const INK = '#0A0A0A';
 const MUTED = '#4E5452';
 
-// The sign is tall here, so a longer word goes on two or three big lines rather
-// than one small one, as long as every line ends between the compound's parts.
-function bigWord(word) {
-  const oneLine = layoutWord(word, { ...WORD_BOX, min: BIG_ONE_LINE });
-  if (oneLine.size >= BIG_ONE_LINE) return oneLine;
-  const pieces = hyphenate(word.word, word.parts).split('\u00AD');
-  for (const wrap of BIG_WRAPS) {
-    const layout = layoutWord(word, { ...WORD_BOX, min: BIG_ONE_LINE, wrap });
-    if (layout.lines.length <= Math.min(3, pieces.length) && layout.lines.every(endsAtPart(pieces))) return layout;
-  }
-  return layoutWord(word, WORD_BOX);
-}
-
-const endsAtPart = pieces => line => pieces.some(piece => line.replace(/-$/, '').endsWith(piece));
-
 function sign(word) {
-  const { family, size, lines } = bigWord(word);
+  const { family, size } = layoutWord(word, WORD_BOX);
   const pronunciation = word.pronunciation || '';
-  const subSize = pronunciation.length > 60 ? 30 : pronunciation.length > 36 ? 36 : 42;
+  const subSize = subSizeFor(size, pronunciation.length > 60 ? 30 : pronunciation.length > 36 ? 36 : 42);
 
   return el('div', { flex: 1, padding: 20, borderRadius: 40, background: '#F7C600' },
     el('div', {
       flex: 1, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14,
-      padding: '24px 32px', border: `11px solid ${INK}`, borderRadius: 24, color: INK, textAlign: 'center'
+      padding: '24px 20px', border: `11px solid ${INK}`, borderRadius: 24, color: INK, textAlign: 'center'
     },
       word.article ? el('div', { fontSize: 56 }, word.article) : null,
-      el('div', { flexDirection: 'column', alignItems: 'center', fontFamily: family, fontWeight: 700, fontSize: size, lineHeight: 1.04 },
-        lines.map(line => el('div', {}, line))
-      ),
+      el('div', { fontFamily: family, fontWeight: 700, fontSize: size, lineHeight: 1.04, whiteSpace: 'nowrap' }, word.word),
       pronunciation ? el('div', { fontSize: subSize, lineHeight: 1.2, maxWidth: WORD_BOX.width }, pronunciation) : null
     )
   );

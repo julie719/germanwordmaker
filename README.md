@@ -28,7 +28,7 @@ Static pages plus Vercel serverless functions, with no build step. Words come fr
 
 ### Design
 
-The word goes on a German town sign (Ortsschild); everything else is set like a quiet dictionary page. Colors are RAL traffic colors (1023 Verkehrsgelb for the sign), type is D-DIN (a DIN 1451 revival, the road-sign face) and Source Serif 4. Long words switch to the condensed cut and then wrap between their compound parts, as real signs do.
+The word goes on a German town sign (Ortsschild); everything else is set like a quiet dictionary page. Colors are RAL traffic colors (1023 Verkehrsgelb for the sign), type is D-DIN (a DIN 1451 revival, the road-sign face) and Source Serif 4. Words always stay on one line, to show off how long they are: long ones switch to the condensed cut and then shrink to fit.
 
 ## Environment variables
 
