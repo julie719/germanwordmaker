@@ -26,9 +26,19 @@
     </form>
 
     <div class="social-tabs" id="tabs" role="group" aria-label="Show" hidden></div>
-    <div class="social-search" hidden>
-      <label for="search">Find a word</label>
-      <input id="search" type="search" placeholder="A word, a feeling or a link to a word" autocomplete="off" />
+    <div class="word-finder" id="finder" hidden>
+      <div>
+        <label for="search">Find a word</label>
+        <input id="search" type="search" placeholder="A word, a feeling or a link" autocomplete="off" />
+      </div>
+      <div>
+        <label for="sort">Sort</label>
+        <select id="sort">
+          <option value="new">Newest first</option>
+          <option value="az">A to Z</option>
+          <option value="long">Longest first</option>
+        </select>
+      </div>
     </div>
     <p class="social-status" id="status" role="status">Loading…</p>
     <ol class="social-grid" id="grid"></ol>
