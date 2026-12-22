@@ -122,6 +122,22 @@ export async function findById(id) {
   return (await hydrate([keyOf(id)]))[0] || null;
 }
 
+// Removes a word and everything stored with it: ratings, votes, its place in the
+// lists and its approval. The slug goes only if it points here, so another copy
+// of the same word keeps its page (findBySlug indexes it again).
+export async function removeWord(id) {
+  const word = safeParse(await kv('get', keyOf(id)));
+  const slug = word?.word && `slug:${slugOf(word.word)}`;
+  const owned = slug && (await kv('get', slug)) === keyOf(id);
+  await pipeline([
+    ['lrem', 'words', 0, keyOf(id)],
+    ['zrem', 'top', id],
+    ['hdel', 'social', id],
+    ['del', keyOf(id), `rating:${id}`, `votes:${id}`, ...(owned ? [slug] : [])]
+  ]);
+  return word;
+}
+
 export async function wordExists(id) {
   return (await kv('exists', keyOf(id))) === 1;
 }

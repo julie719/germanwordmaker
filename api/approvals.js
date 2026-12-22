@@ -2,10 +2,11 @@
 //   GET                     every word, by status
 //   POST { password }       sign in
 //   POST { id, decision }   approved | skipped | posted, or null for back to review
+//   POST { id, remove }     delete the word from the site for good
 import { configured, passwordMatches, signedIn, signInCookie } from './_lib/admin.js';
 import { DECISIONS, readDecisions, saveDecision, sortWords } from './_lib/approvals.js';
 import { kv } from './_lib/kv.js';
-import { listNewest, voterId, wordExists } from './_lib/store.js';
+import { listNewest, removeWord, voterId, wordExists } from './_lib/store.js';
 
 const MAX_TRIES = 10;
 const TRY_WINDOW = 15 * 60;
@@ -25,6 +26,22 @@ async function signIn(req, res) {
   res.status(200).json({ ok: true });
 }
 
+// The word is already gone from the site by now, so a failure is only logged.
+async function removeAudio(historyId) {
+  if (!historyId || !process.env.ELEVENLABS_API_KEY) return;
+  const base = process.env.ELEVENLABS_BASE_URL || 'https://api.elevenlabs.io';
+  try {
+    const res = await fetch(`${base}/v1/history/${encodeURIComponent(historyId)}`, {
+      method: 'DELETE',
+      headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY },
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!res.ok) console.error('Audio removal error:', res.status);
+  } catch (e) {
+    console.error('Audio removal error:', e.message);
+  }
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (!configured()) return res.status(503).json({ error: 'Set SOCIAL_PASSWORD in Vercel, then redeploy.' });
@@ -37,16 +54,21 @@ export default async function handler(req, res) {
       const [{ words }, decisions] = await Promise.all([listNewest(0, 100000), readDecisions()]);
       const lists = sortWords(words, decisions);
       return res.status(200).json(Object.fromEntries(
-        Object.entries(lists).map(([status, list]) => [status, list.map(forPage)])
+        Object.entries({ ...lists, all: words }).map(([status, list]) => [status, list.map(forPage)])
       ));
     }
 
     if (req.method === 'POST') {
-      const { id, decision } = req.body || {};
-      if (!/^\d{1,20}$/.test(String(id)) || (decision !== null && !DECISIONS.includes(decision))) {
+      const { id, decision, remove } = req.body || {};
+      if (!/^\d{1,20}$/.test(String(id)) || (remove !== true && decision !== null && !DECISIONS.includes(decision))) {
         return res.status(400).json({ error: 'Bad request' });
       }
       if (!(await wordExists(id))) return res.status(404).json({ error: 'Word not found' });
+      if (remove === true) {
+        const word = await removeWord(String(id));
+        await removeAudio(word?.elevenLabsHistoryId);
+        return res.status(200).json({ ok: true });
+      }
       await saveDecision(String(id), decision);
       return res.status(200).json({ ok: true });
     }
