@@ -20,7 +20,6 @@ Answer ALLOW for everything else. Everyday moods and dark humor are welcome: dre
 
 Answer with exactly one word: ALLOW, BLOCK or CARE.`;
 
-export const BLOCKED = 'That one’s not for our dictionary. Try a different feeling.';
 export const CARE = 'That sounds really hard. You don’t have to carry it alone. In the US, you can call or text 988 any time. Elsewhere, findahelpline.com lists free support near you.';
 
 // "ALLOW", "BLOCK" or "CARE"; throws if the answer is anything else, so a word

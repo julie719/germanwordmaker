@@ -26,22 +26,32 @@ async function run(t, verdict, isRefusal = false) {
   });
   const res = { status(c) { this.code = c; return this; }, json(b) { this.body = b; }, setHeader() {}, end() {} };
   await generate({ method: 'POST', headers: {}, body: { concept: 'x' } }, res);
-  return { code: res.code, word: res.body.word, calls };
+  return { code: res.code, word: res.body.word, calls, body: res.body };
 }
 
 test('only allowed words are voiced and saved', async t => {
-  assert.deepEqual(await run(t, 'ALLOW'), { code: 200, word: 'Testwort', calls: ['audio', 'save'] });
+  const { code, word, calls } = await run(t, 'ALLOW');
+  assert.deepEqual({ code, word, calls }, { code: 200, word: 'Testwort', calls: ['audio', 'save'] });
 });
-for (const verdict of ['BLOCK', 'CARE']) {
-  test(`${verdict} shows and saves nothing`, async t => {
-    assert.deepEqual(await run(t, verdict), { code: 422, word: undefined, calls: [] });
-  });
-}
+test('BLOCK answers with a ready-made refusal word, not the blocked one', async t => {
+  const { code, word, calls, body } = await run(t, 'BLOCK');
+  assert.equal(code, 200);
+  assert.notEqual(word, 'Testwort');
+  assert.equal(body.isRefusal, true);
+  assert.equal(body.id, undefined);
+  assert.deepEqual(calls, []);
+});
+test('CARE shows and saves nothing, and is not a joke', async t => {
+  const { code, word, calls, body } = await run(t, 'CARE');
+  assert.deepEqual({ code, word, calls }, { code: 422, word: undefined, calls: [] });
+  assert.match(body.error, /988/);
+});
 test('an unclear verdict shows and saves nothing', async t => {
-  assert.deepEqual(await run(t, 'Hmm'), { code: 502, word: undefined, calls: [] });
+  const { code, word, calls } = await run(t, 'Hmm');
+  assert.deepEqual({ code, word, calls }, { code: 502, word: undefined, calls: [] });
 });
-test('a refusal is shown but not saved, unless someone may need help', async t => {
-  assert.deepEqual(await run(t, 'BLOCK', true), { code: 200, word: 'Testwort', calls: ['audio'] });
-  t.mock.restoreAll();
-  assert.equal((await run(t, 'CARE', true)).code, 422);
+test('the generator’s own refusal is shown but not saved', async t => {
+  const { word, calls } = await run(t, 'ALLOW', true);
+  assert.equal(word, 'Testwort');
+  assert.ok(!calls.includes('save'));
 });
