@@ -1,4 +1,5 @@
 import { overLimit } from './_lib/limit.js';
+import { BLOCKED, CARE, moderate } from './_lib/moderate.js';
 import { saveWord } from './_lib/store.js';
 
 const MAX_CONCEPT_LENGTH = 200;
@@ -72,6 +73,19 @@ Set isRefusal to true only when the concept was inappropriate.`,
   word.isRefusal = word.isRefusal === true;
   word.concept = concept;
   word.createdAt = new Date().toISOString();
+
+  // Nothing is shown, voiced or saved until it passes. If the check itself
+  // fails, neither is this word.
+  let verdict;
+  try {
+    verdict = await moderate(word);
+  } catch (e) {
+    console.error('Moderation error:', e.message);
+    return res.status(502).json({ error: 'The word generator is unavailable right now. Try again in a moment.' });
+  }
+  if (verdict === 'CARE') return res.status(422).json({ error: CARE });
+  // The generator's own refusals are written to be shown, and are never saved.
+  if (verdict === 'BLOCK' && !word.isRefusal) return res.status(422).json({ error: BLOCKED });
 
   const speakText = word.word + '. ' + String(word.example || '').split('(')[0].trim();
   const voiceId = 'xqj50N5hatZhF8MSqCFS';
