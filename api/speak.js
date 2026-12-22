@@ -8,9 +8,11 @@ export default async function handler(req, res) {
 
   // GET ?historyId= serves audio that was generated along with the word.
   // It never changes, so browsers and the edge can cache it for good.
+  // /api/audio?id= downloads the same file (see vercel.json).
   if (req.method === 'GET') {
-    const { historyId } = req.query;
-    if (!historyId) return res.status(400).json({ error: 'No historyId provided' });
+    const historyId = req.query.historyId || req.query.id;
+    // Only plain ids, so the value can't reach other parts of the ElevenLabs API.
+    if (!/^[\w-]+$/.test(String(historyId || ''))) return res.status(400).json({ error: 'No valid audio id' });
     try {
       const historyRes = await fetch(`${elevenLabsUrl}/v1/history/${encodeURIComponent(historyId)}/audio`, {
         headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY }
@@ -19,6 +21,7 @@ export default async function handler(req, res) {
       const audioBuffer = await historyRes.arrayBuffer();
       res.setHeader('Content-Type', 'audio/mpeg');
       res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      if (req.query.download) res.setHeader('Content-Disposition', `attachment; filename="${historyId}.mp3"`);
       return res.send(Buffer.from(audioBuffer));
     } catch (e) {
       return res.status(502).json({ error: 'Audio unavailable' });

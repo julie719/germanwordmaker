@@ -5,12 +5,12 @@ const password = document.getElementById('password');
 const status = document.getElementById('status');
 const list = document.getElementById('messages');
 
-async function api(url, body) {
-  const res = await fetch(url, body && {
+async function api(url, body, method = 'GET') {
+  const res = await fetch(url, body ? {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
-  });
+  } : { method });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong. Try again.'), { status: res.status });
   return data;
@@ -27,7 +27,7 @@ async function remove(message, button) {
   }
   button.disabled = true;
   try {
-    await api('/api/messages', { id: message.id });
+    await api(`/api/messages?id=${message.id}`, null, 'DELETE');
     button.closest('li').remove();
     showCount();
   } catch (e) {

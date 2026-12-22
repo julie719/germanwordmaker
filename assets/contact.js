@@ -10,7 +10,7 @@ form.addEventListener('submit', async e => {
   try {
     let res;
     try {
-      res = await fetch('/api/contact', {
+      res = await fetch('/api/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(Object.fromEntries(new FormData(form)))

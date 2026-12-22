@@ -9,6 +9,7 @@
   ],
   "rewrites": [
     { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/api/audio", "destination": "/api/speak?download=1" },
     { "source": "/contact", "destination": "/contact.html" },
     { "source": "/messages", "destination": "/messages.html" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
