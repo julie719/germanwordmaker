@@ -118,6 +118,10 @@ export async function findBySlug(slug) {
   return null;
 }
 
+export async function findById(id) {
+  return (await hydrate([keyOf(id)]))[0] || null;
+}
+
 export async function wordExists(id) {
   return (await kv('exists', keyOf(id))) === 1;
 }

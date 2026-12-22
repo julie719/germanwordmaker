@@ -17,6 +17,8 @@ Static pages plus Vercel serverless functions, with no build step. Words come fr
 | `api/sitemap.js`, `robots.txt` | Sitemap of the homepage and word pages at `/sitemap.xml`. Words in `api/_lib/unlisted.js` are left out |
 | `api/rate.js` | `POST {id, stars}`, one vote per hashed IP per word |
 | `api/og.js` | Share image for a word (`?slug=`), rendered with `@vercel/og` |
+| `api/social.js` | Instagram and Facebook image for a word as a JPEG: `?slug=&format=post` (1080x1350) or `story` (1080x1920) |
+| `social.html`, `api/approvals.js` | `/social`, a password-protected page to approve words for social media, download their images and copy a caption |
 | `api/speak.js`, `api/audio.js` | Audio playback and download |
 | `api/export.js` | CSV export, `?key=` must match `EXPORT_KEY` |
 | `terms.html` | Terms and conditions, at `/terms` |
@@ -35,6 +37,7 @@ The word goes on a German town sign (Ortsschild); everything else is set like a 
 | `EXPORT_KEY` | `/api/export`, which returns 401 until this is set |
 | `WORDS_PER_VISITOR_HOUR`, `WORDS_PER_DAY` | Optional. Word limits per visitor per hour and for the whole site per day; default 10 and 200 |
 | `AUDIO_PER_VISITOR_HOUR`, `AUDIO_PER_DAY` | Optional. Same for audio made on request; default 30 and 300 |
+| `SOCIAL_PASSWORD` | `/social`, which stays locked until this is set |
 | `RATING_SALT` | Optional. Salt for hashing voter IPs; defaults to the KV token |
 
 ## Deploys

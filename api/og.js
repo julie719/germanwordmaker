@@ -1,21 +1,13 @@
 // Share image for a word: the word on an Ortsschild, 1200x630.
 // /api/og?slug=<word> for a word; no slug renders the site's own card.
 import { ImageResponse } from '@vercel/og';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import { findBySlug } from './_lib/store.js';
-import { hyphenate } from '../assets/text.js';
+import { el, layoutWord, loadFonts } from './_lib/sign.js';
 
 const WIDTH = 1200;
 const HEIGHT = 630;
 const TEXT_WIDTH = 940;
-// Average advance widths (em) of German words in D-DIN, with some headroom.
-const EM_BOLD = 0.53;
-const EM_CONDENSED = 0.43;
-const MAX_SIZE = 168;
-const MIN_SIZE = 76;
-const WRAP_SIZE = 68;
-const EM_WRAP = 0.42;
+const WORD_BOX = { width: TEXT_WIDTH, max: 168, min: 76, wrap: 68 };
 
 const SITE_WORD = {
   word: 'Wortmacher',
@@ -24,55 +16,8 @@ const SITE_WORD = {
   parts: [{ german: 'Wort' }, { german: 'Macher' }]
 };
 
-let fonts;
-function loadFonts() {
-  const dir = path.join(process.cwd(), 'api/_fonts');
-  fonts ??= Promise.all(['D-DIN.otf', 'D-DIN-Bold.otf', 'D-DINCondensed-Bold.otf'].map(f => readFile(path.join(dir, f))))
-    .then(([regular, bold, condensed]) => [
-      { name: 'D-DIN', data: regular, weight: 400, style: 'normal' },
-      { name: 'D-DIN', data: bold, weight: 700, style: 'normal' },
-      { name: 'D-DIN Condensed', data: condensed, weight: 700, style: 'normal' }
-    ]);
-  return fonts;
-}
-
-// Satori wants every div to be an explicit flex container.
-const el = (type, style, ...children) => {
-  const kids = children.flat().filter(c => c != null && c !== '');
-  return { type, props: { style: { display: 'flex', ...style }, children: kids.length === 1 ? kids[0] : kids } };
-};
-
-// Same rule as the site: fit on one line, else condensed, else wrap between
-// the compound's parts.
-function layoutWord(word) {
-  const length = [...word.word].length;
-  const fit = em => Math.min(MAX_SIZE, TEXT_WIDTH / (length * em));
-  let size = fit(EM_BOLD);
-  if (size >= MIN_SIZE) return { family: 'D-DIN', size, lines: [word.word] };
-  size = fit(EM_CONDENSED);
-  if (size >= MIN_SIZE) return { family: 'D-DIN Condensed', size, lines: [word.word] };
-
-  size = WRAP_SIZE;
-  const perLine = Math.floor(TEXT_WIDTH / (size * EM_WRAP)) - 1;
-  const lines = [];
-  let line = '';
-  for (const piece of hyphenate(word.word, word.parts).split('­')) {
-    if (line && [...line].length + [...piece].length > perLine) {
-      lines.push(`${line}-`);
-      line = '';
-    }
-    line += piece;
-    while ([...line].length > perLine + 1) {
-      lines.push(`${[...line].slice(0, perLine).join('')}-`);
-      line = [...line].slice(perLine).join('');
-    }
-  }
-  lines.push(line);
-  return { family: 'D-DIN Condensed', size, lines };
-}
-
 function card(word) {
-  const { family, size, lines } = layoutWord(word);
+  const { family, size, lines } = layoutWord(word, WORD_BOX);
   const pronunciation = word.pronunciation || '';
   const subSize = pronunciation.length > 70 ? 26 : pronunciation.length > 40 ? 30 : 36;
 
