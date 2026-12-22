@@ -18,7 +18,7 @@ Static pages plus Vercel serverless functions, with no build step. Words come fr
 | `api/rate.js` | `POST {id, stars}`, one vote per hashed IP per word |
 | `api/og.js` | Share image for a word (`?slug=`), rendered with `@vercel/og` |
 | `api/social.js` | Instagram and Facebook image for a word as a JPEG: `?slug=&format=post` (1080x1350) or `story` (1080x1920) |
-| `social.html` | `/social`, an unlinked page to download those images and copy a caption |
+| `social.html`, `api/approvals.js` | `/social`, a password-protected page to approve words for social media, download their images and copy a caption |
 | `api/speak.js`, `api/audio.js` | Audio playback and download |
 | `api/export.js` | CSV export, `?key=` must match `EXPORT_KEY` |
 | `api/_lib/` | Redis client and word store (not routes) |
@@ -34,6 +34,7 @@ The word goes on a German town sign (Ortsschild); everything else is set like a 
 | `ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY` | Making words and audio |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Storage (Upstash) |
 | `EXPORT_KEY` | `/api/export`, which returns 401 until this is set |
+| `SOCIAL_PASSWORD` | `/social`, which stays locked until this is set |
 | `RATING_SALT` | Optional. Salt for hashing voter IPs; defaults to the KV token |
 
 ## Deploys

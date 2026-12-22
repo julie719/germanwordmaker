@@ -1,9 +1,10 @@
 // Instagram and Facebook images for a word, as JPEG (the only format
 // Instagram's publishing API accepts).
-// /api/social?slug=<word>&format=post|story
+// /api/social?id=<word id>&format=post|story, or ?slug=<word> for the newest
+// word with that spelling
 import { ImageResponse } from '@vercel/og';
 import sharp from 'sharp';
-import { findBySlug } from './_lib/store.js';
+import { findById, findBySlug } from './_lib/store.js';
 import { el, layoutWord, loadFonts } from './_lib/sign.js';
 import { hyphenate } from '../assets/text.js';
 import { shorten } from '../assets/caption.js';
@@ -95,7 +96,8 @@ export default async function handler(req, res) {
 
   try {
     const slug = String(req.query.slug || '');
-    const word = slug ? await findBySlug(slug) : null;
+    const id = String(req.query.id || '');
+    const word = /^\d{1,20}$/.test(id) ? await findById(id) : slug ? await findBySlug(slug) : null;
     if (!word) return res.status(404).json({ error: 'Word not found' });
 
     const image = new ImageResponse(card(word, format), { width: WIDTH, height: format.height, fonts: await loadFonts() });

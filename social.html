@@ -15,19 +15,19 @@
     <a class="wordmark" href="/"><span class="wordmark-sign" aria-hidden="true"></span>German Word Maker</a>
   </header>
   <main class="page social">
-    <div class="dict-header">
-      <div>
-        <h1 class="dict-title">Social images</h1>
-        <p class="dict-sub">Every word gets a post and a story for Instagram and Facebook.</p>
+    <h1 class="dict-title">Social images</h1>
+
+    <form class="social-login" id="login" hidden>
+      <label for="password">Password</label>
+      <div class="social-login-row">
+        <input id="password" type="password" autocomplete="current-password" required />
+        <button class="btn btn-primary" type="submit">Open</button>
       </div>
-      <div class="seg" id="sort" role="group" aria-label="Sort the words" data-active="new">
-        <button type="button" data-sort="new" aria-pressed="true">Newest</button>
-        <button type="button" data-sort="top" aria-pressed="false">Top rated</button>
-        <span class="seg-thumb" aria-hidden="true"></span>
-      </div>
-    </div>
+    </form>
+
+    <div class="social-tabs" id="tabs" role="group" aria-label="Show" hidden></div>
+    <p class="social-status" id="status" role="status">Loading…</p>
     <ol class="social-grid" id="grid"></ol>
-    <p class="social-status" id="status" role="status"></p>
     <div class="dict-more"><button class="btn btn-quiet" id="more" type="button" hidden>Show more</button></div>
   </main>
 </body>
