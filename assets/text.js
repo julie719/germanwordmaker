@@ -1,34 +1,14 @@
 // DOM-free text helpers, shared by the browser and the server (and unit-tested).
 
-const SOFT_HYPHEN = '­';
+// A word's length in average letters, counting wide ones for more, so it can be
+// sized to fit without measuring it. Multiply by EM_* (with a little headroom)
+// and the font size for its width.
+export const EM_BOLD = 0.49;
+export const EM_CONDENSED = 0.39;
 
-// Where a compound word can break between its parts, found by looking for the
-// start of each part (verbs without their -en/-n ending) after the previous one.
-// "Schutzfolienabziehfreude" + [Schutzfolie, abziehen, Freude] -> [12, 18]
-export function compoundBreaks(word, parts = []) {
-  const lower = word.toLowerCase();
-  const breaks = [];
-  let from = 0;
-  for (const part of parts.slice(1)) {
-    const german = String(part?.german || '').trim();
-    const stem = german[0] === german[0]?.toLowerCase() ? german.replace(/e?n$/, '') : german;
-    const probe = stem.toLowerCase().slice(0, 5);
-    if (probe.length < 3) continue;
-    const at = lower.indexOf(probe, from + 2);
-    if (at > from + 1 && at < lower.length - 2) {
-      breaks.push(at);
-      from = at;
-    }
-  }
-  return breaks;
-}
-
-export function hyphenate(word, parts) {
-  let out = word;
-  for (const at of compoundBreaks(word, parts).reverse()) {
-    out = out.slice(0, at) + SOFT_HYPHEN + out.slice(at);
-  }
-  return out;
+export function letterWidth(word) {
+  return [...word].reduce((sum, letter) =>
+    sum + (/[mw]/i.test(letter) ? 1.8 : letter !== letter.toLowerCase() ? 1.25 : 1), 0);
 }
 
 // "Der Satz. (The sentence.)" -> { german: 'Der Satz.', english: 'The sentence.' }

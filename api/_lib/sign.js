@@ -1,12 +1,7 @@
 // The Ortsschild lettering, shared by the image routes (api/og.js, api/social.js).
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { hyphenate } from '../../assets/text.js';
-
-// Average advance widths (em) of German words in D-DIN, with some headroom.
-const EM_BOLD = 0.53;
-const EM_CONDENSED = 0.43;
-const EM_WRAP = 0.42;
+import { EM_BOLD, EM_CONDENSED, letterWidth } from '../../assets/text.js';
 
 let fonts;
 export function loadFonts() {
@@ -28,32 +23,13 @@ export const el = (type, style, ...children) => {
   return { type, props: { style: { display: 'flex', ...style }, children: kids.length === 1 ? kids[0] : kids } };
 };
 
-// Same rule as the site: fit on one line, else condensed, else wrap between
-// the compound's parts. `max` and `min` bound the one-line size, `wrap` is the
-// size once the word has to break.
-export function layoutWord(word, { width, max, min, wrap }) {
-  const length = [...word.word].length;
-  const fit = em => Math.min(max, width / (length * em));
-  let size = fit(EM_BOLD);
-  if (size >= min) return { family: 'D-DIN', size, lines: [word.word] };
-  size = fit(EM_CONDENSED);
-  if (size >= min) return { family: 'D-DIN Condensed', size, lines: [word.word] };
-
-  size = wrap;
-  const perLine = Math.floor(width / (size * EM_WRAP)) - 1;
-  const lines = [];
-  let line = '';
-  for (const piece of hyphenate(word.word, word.parts).split('­')) {
-    if (line && [...line].length + [...piece].length > perLine) {
-      lines.push(`${line}-`);
-      line = '';
-    }
-    line += piece;
-    while ([...line].length > perLine + 1) {
-      lines.push(`${[...line].slice(0, perLine).join('')}-`);
-      line = [...line].slice(perLine).join('');
-    }
-  }
-  lines.push(line);
-  return { family: 'D-DIN Condensed', size, lines };
+// Same rule as the site: always one line. Below `min` the word switches to the
+// condensed cut, then shrinks as far as it needs to.
+export function layoutWord(word, { width, max, min }) {
+  const fit = em => Math.min(max, width / (letterWidth(word.word) * em));
+  const bold = fit(EM_BOLD);
+  return bold >= min ? { family: 'D-DIN', size: bold } : { family: 'D-DIN Condensed', size: fit(EM_CONDENSED) };
 }
+
+// Keeps the pronunciation smaller than a very long word.
+export const subSizeFor = (size, usual) => Math.max(20, Math.min(usual, size * 0.7));

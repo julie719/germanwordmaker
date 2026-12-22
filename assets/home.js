@@ -1,6 +1,6 @@
 import { h, reducedMotion } from './dom.js';
 import { renderConcept, renderSign, renderEntry, observeSign, fitSign, reveal, audioButton, stars } from './entry.js';
-import { hyphenate, wordPath } from './text.js';
+import { EM_BOLD, EM_CONDENSED, letterWidth, wordPath } from './text.js';
 
 const PAGE_SIZE = 24;
 
@@ -137,12 +137,21 @@ const SUBTITLES = {
 };
 const dict = { sort: 'new', offset: 0, seq: 0, ids: new Set() };
 
+// The word and its article stay on one line; site.css shrinks them to fit, using
+// their estimated width.
+function dictHead(word) {
+  const letters = letterWidth(word.word);
+  const long = letters > 25;
+  const ems = (letters + (word.article ? 5 : 0)) * (long ? EM_CONDENSED : EM_BOLD);
+  return h('div', { class: `dict-head${long ? ' is-long' : ''}`, style: `--ems: ${ems.toFixed(2)}` },
+    h('a', { class: 'dict-word', href: wordPath(word.word), lang: 'de' }, word.word),
+    word.article ? h('span', { class: 'dict-article', lang: 'de' }, `, ${word.article}`) : null
+  );
+}
+
 function dictRow(word) {
   return h('li', { class: 'dict-entry' },
-    h('div', { class: 'dict-head' },
-      h('a', { class: 'dict-word', href: wordPath(word.word), lang: 'de' }, hyphenate(word.word, word.parts)),
-      word.article ? h('span', { class: 'dict-article', lang: 'de' }, `, ${word.article}`) : null
-    ),
+    dictHead(word),
     h('div', { class: 'dict-actions' },
       audioButton(word, { compact: true }),
       stars(word, { compact: true })
