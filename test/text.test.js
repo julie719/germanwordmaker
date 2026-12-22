@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compoundBreaks, hyphenate, splitExample, ratingLabel } from '../assets/text.js';
+import { compoundBreaks, hyphenate, splitExample, ratingLabel, wordTitle } from '../assets/text.js';
 
 test('compoundBreaks finds part boundaries, including verbs and linking letters', () => {
   const parts = [{ german: 'Schutzfolie' }, { german: 'abziehen' }, { german: 'Freude' }];
@@ -49,4 +49,15 @@ test('ratingLabel', () => {
   assert.equal(ratingLabel({ avg: 0, count: 0 }), 'No ratings yet');
   assert.equal(ratingLabel({ avg: 4, count: 1 }), '4.0 from 1 rating');
   assert.equal(ratingLabel({ avg: 4.25, count: 12 }), '4.3 from 12 ratings');
+});
+
+test('wordTitle leads with the feeling and trims it to fit', () => {
+  assert.equal(
+    wordTitle({ word: 'Einschreibebangigkeit', concept: 'anxiety of waiting for students to enroll.' }),
+    'German word for “anxiety of waiting for students to enroll”: Einschreibebangigkeit'
+  );
+  assert.equal(wordTitle({ word: 'Vergangenheitsich', concept: ' "the self  as we\nonce were" ' }), 'German word for “the self as we once were”: Vergangenheitsich');
+  assert.equal(wordTitle({ word: 'Kaffee' }), 'Kaffee | German Word Maker');
+  const long = wordTitle({ word: 'Kaffee', concept: 'the very long feeling '.repeat(9) });
+  assert.match(long, /^German word for “.{1,70}[a-z]…”: Kaffee$/);
 });

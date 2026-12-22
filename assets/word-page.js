@@ -1,4 +1,5 @@
 import { h } from './dom.js';
+import { wordTitle } from './text.js';
 import { renderConcept, renderSign, renderEntry, fitSign } from './entry.js';
 
 const root = document.getElementById('word-root');
@@ -25,7 +26,7 @@ if (data.word) {
   const sign = renderSign(word, { heading: 'h1' });
   root.replaceChildren(renderConcept(word.concept) || '', sign, renderEntry(word));
   fitSign(sign);
-  document.title = `${word.word} | German Word Maker`;
+  document.title = wordTitle(word);
 } else {
   const sign = renderSign({ word: 'Unbekannt', pronunciation: 'Not in the dictionary' }, { variant: 'unknown', heading: 'h1' });
   root.replaceChildren(sign, h('div', { class: 'entry' },
