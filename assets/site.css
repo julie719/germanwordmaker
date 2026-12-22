@@ -312,6 +312,14 @@ a { color: inherit; }
 .composer-count.is-visible { opacity: 1; }
 .composer-count.is-full { color: var(--danger); }
 
+.composer-note {
+  margin: 10px 2px 0;
+  font: 400 14px/1.45 var(--din);
+  color: var(--muted);
+}
+
+.composer-note a { color: var(--ink); text-underline-offset: 3px; }
+
 .form-error {
   margin: 10px 2px 0;
   font: 400 15px/1.4 var(--din);
@@ -1034,6 +1042,26 @@ a { color: inherit; }
   font: 400 19px/1.35 var(--serif);
   text-wrap: balance;
 }
+
+/* ---------- Terms ---------- */
+
+.legal > * { max-width: 38em; }
+
+.legal h1 {
+  margin: 28px 0 4px;
+  font: 700 34px/1.1 var(--din);
+}
+
+.legal h2 {
+  margin: 36px 0 8px;
+  font: 700 20px/1.25 var(--din);
+}
+
+.legal p { margin: 0 0 12px; }
+.legal ul { margin: 0 0 12px; padding-left: 1.2em; }
+.legal li { margin-bottom: 6px; }
+.legal a { text-underline-offset: 3px; }
+.legal-date { color: var(--muted); }
 
 /* ---------- Reduced motion ---------- */
 
