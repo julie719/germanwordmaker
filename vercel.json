@@ -9,11 +9,13 @@
   ],
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/social", "destination": "/social.html" },
     { "source": "/word/:slug", "destination": "/api/page?slug=:slug" }
   ],
   "functions": {
     "api/page.js": { "includeFiles": "word.html" },
-    "api/og.js": { "includeFiles": "api/_fonts/**" }
+    "api/og.js": { "includeFiles": "api/_fonts/**" },
+    "api/social.js": { "includeFiles": "api/_fonts/**" }
   },
   "headers": [
     {
