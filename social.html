@@ -40,6 +40,17 @@
         </select>
       </div>
     </div>
+    <details class="drive" id="drive" hidden>
+      <summary>Save approved words to Google Drive automatically</summary>
+      <ol>
+        <li>Click <strong>Copy script</strong>, then open <a href="https://script.google.com/create" target="_blank" rel="noopener">a new Google script</a> in the Google account that should get the files.</li>
+        <li>Delete what's there, paste the script and save it.</li>
+        <li>Choose <strong>start</strong> in the menu next to Debug, then click <strong>Run</strong>.</li>
+        <li>Google asks for permission. It warns that the app isn't verified because it's your own script: choose <strong>Advanced</strong>, then continue.</li>
+      </ol>
+      <p>A folder called "German Word Maker posts" appears in your Drive. Newly approved words arrive within about 15 minutes. If you change the password for this page, copy the script again.</p>
+      <button class="btn btn-primary" id="copy-script" type="button">Copy script</button>
+    </details>
     <p class="social-status" id="status" role="status">Loading…</p>
     <ol class="social-grid" id="grid"></ol>
     <div class="dict-more"><button class="btn btn-quiet" id="more" type="button" hidden>Show more</button></div>

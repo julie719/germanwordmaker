@@ -1,12 +1,16 @@
 // The private side of /social.
 //   GET                     every word, by status
+//   GET ?feed=1             approved words for the Google Drive script (its own key)
+//   GET ?drive=1            that key, to put in the script
 //   POST { password }       sign in
 //   POST { id, decision }   approved | skipped | posted, or null for back to review
 //   POST { id, remove }     delete the word from the site for good
-import { configured, passwordMatches, signedIn, signInCookie } from './_lib/admin.js';
+import { configured, feedKey, feedKeyMatches, passwordMatches, signedIn, signInCookie } from './_lib/admin.js';
 import { DECISIONS, readDecisions, saveDecision, sortWords } from './_lib/approvals.js';
 import { kv } from './_lib/kv.js';
+import { SITE_URL } from './_lib/site.js';
 import { listNewest, removeWord, voterId, wordExists } from './_lib/store.js';
+import { socialCaption } from '../assets/caption.js';
 
 const MAX_TRIES = 10;
 const TRY_WINDOW = 15 * 60;
@@ -17,6 +21,16 @@ return n`;
 
 const forPage = ({ id, word, article, parts, definition, example, concept, createdAt }) =>
   ({ id, word, article, parts, definition, example, concept, createdAt });
+
+// Decisions are re-read each time, so a word taken back to review drops out.
+const forDrive = word => ({
+  id: word.id,
+  // Two words can be spelled the same, so the file name carries the id too.
+  name: `${word.word} ${word.id.slice(-5)}`,
+  caption: socialCaption(word),
+  post: `${SITE_URL}/api/social?id=${word.id}&format=post`,
+  story: `${SITE_URL}/api/social?id=${word.id}&format=story`
+});
 
 async function signIn(req, res) {
   const tries = await kv('eval', COUNT_SCRIPT, 1, `social-tries:${voterId(req)}`, String(TRY_WINDOW));
@@ -48,7 +62,14 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'POST' && req.body?.password !== undefined) return await signIn(req, res);
+    if (req.method === 'GET' && req.query.feed) {
+      if (!feedKeyMatches(req)) return res.status(401).json({ error: 'Wrong key.' });
+      const [{ words }, decisions] = await Promise.all([listNewest(0, 100000), readDecisions()]);
+      return res.status(200).json({ words: sortWords(words, decisions).approved.map(forDrive) });
+    }
     if (!signedIn(req)) return res.status(401).json({ error: 'Sign in first.' });
+
+    if (req.method === 'GET' && req.query.drive) return res.status(200).json({ site: SITE_URL, key: feedKey() });
 
     if (req.method === 'GET') {
       const [{ words }, decisions] = await Promise.all([listNewest(0, 100000), readDecisions()]);

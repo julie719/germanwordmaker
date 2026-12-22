@@ -13,6 +13,13 @@ export const configured = () => Boolean(process.env.SOCIAL_PASSWORD);
 // Changing the password changes the token, which signs every browser out.
 const token = () => createHmac('sha256', process.env.SOCIAL_PASSWORD).update('social-page-v1').digest('hex');
 
+// Lets the Google Drive script read the approved words, and nothing else.
+// Changing the password changes this too.
+export const feedKey = () => createHmac('sha256', process.env.SOCIAL_PASSWORD).update('drive-feed-v1').digest('hex');
+
+export const feedKeyMatches = req =>
+  configured() && same(String(req.headers.authorization || ''), `Bearer ${feedKey()}`);
+
 export const passwordMatches = password =>
   configured() && typeof password === 'string' && same(password, process.env.SOCIAL_PASSWORD);
 

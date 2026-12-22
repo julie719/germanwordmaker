@@ -1,5 +1,6 @@
 import { h } from './dom.js';
 import { socialCaption } from './caption.js';
+import { driveScript } from './drive-script.js';
 import { EM_BOLD, letterWidth, wordPath } from './text.js';
 
 const PAGE_SIZE = 12;
@@ -20,6 +21,8 @@ const more = document.getElementById('more');
 const search = document.getElementById('search');
 const sort = document.getElementById('sort');
 const finder = document.getElementById('finder');
+const drive = document.getElementById('drive');
+const copyScript = document.getElementById('copy-script');
 
 let lists = null;
 // /social#all opens the plain list straight away, without loading any images.
@@ -27,8 +30,8 @@ const tabFromUrl = () => (Object.hasOwn(TABS, location.hash.slice(1)) ? location
 let tab = tabFromUrl();
 let shown = PAGE_SIZE;
 
-async function api(body) {
-  const res = await fetch('/api/approvals', body && {
+async function api(body, query = '') {
+  const res = await fetch(`/api/approvals${query}`, body && {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
@@ -150,6 +153,7 @@ function render() {
   if (all && sort.value === 'az') list.sort((a, b) => a.word.localeCompare(b.word, 'de'));
   if (all && sort.value === 'long') list.sort((a, b) => b.word.length - a.word.length);
   finder.hidden = !all;
+  drive.hidden = tab !== 'approved';
   grid.className = all ? 'word-rows' : 'social-grid';
   const visible = all ? list : list.slice(0, shown);
   const next = new Map(visible.map(word => [word.id, cards.get(word.id) || (all ? row(word) : card(word))]));
@@ -167,6 +171,7 @@ function showLogin() {
   login.hidden = false;
   tabs.hidden = true;
   finder.hidden = true;
+  drive.hidden = true;
   more.hidden = true;
   grid.replaceChildren();
   cards = new Map();
@@ -215,6 +220,29 @@ tabs.addEventListener('click', e => {
 });
 
 addEventListener('hashchange', () => openTab(tabFromUrl()));
+
+// Fetched when the section opens, so copying is instant (browsers only allow it
+// straight after a click).
+let script = '';
+drive.addEventListener('toggle', async () => {
+  if (!drive.open || script) return;
+  try {
+    script = driveScript(await api(null, '?drive=1'));
+  } catch (e) {
+    status.textContent = e.message;
+  }
+});
+
+copyScript.addEventListener('click', async () => {
+  try {
+    if (!script) throw new Error();
+    await navigator.clipboard.writeText(script);
+    copyScript.textContent = 'Copied';
+  } catch {
+    copyScript.textContent = 'Couldn’t copy, try again';
+  }
+  setTimeout(() => { copyScript.textContent = 'Copy script'; }, 2000);
+});
 
 search.addEventListener('input', render);
 sort.addEventListener('change', render);
