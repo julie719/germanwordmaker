@@ -312,14 +312,6 @@ a { color: inherit; }
 .composer-count.is-visible { opacity: 1; }
 .composer-count.is-full { color: var(--danger); }
 
-.composer-note {
-  margin: 10px 2px 0;
-  font: 400 14px/1.45 var(--din);
-  color: var(--muted);
-}
-
-.composer-note a { color: var(--ink); text-underline-offset: 3px; }
-
 .form-error {
   margin: 10px 2px 0;
   font: 400 15px/1.4 var(--din);
@@ -1049,6 +1041,7 @@ a { color: inherit; }
 
 /* ---------- Contact ---------- */
 
+.footer-note { flex-basis: 100%; margin: 0; font-size: 13px; }
 .footer-links { display: inline-flex; gap: 18px; }
 
 .contact label {
