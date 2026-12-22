@@ -1,7 +1,7 @@
 // The pieces that make up a word: the sign, the dictionary entry, and its
 // audio, rating and share controls. Shared by the home page and word pages.
 import { h, icon, reducedMotion, storage } from './dom.js';
-import { hyphenate, splitExample, wordPath, ratingLabel } from './text.js';
+import { splitExample, wordPath, ratingLabel } from './text.js';
 
 /* ---------- Concept ---------- */
 
@@ -18,7 +18,7 @@ export function renderSign(word, { variant = 'word', heading = 'h2' } = {}) {
     h('div', { class: 'sign-inner' },
       word.article ? h('span', { class: 'sign-article', lang: 'de' }, word.article) : null,
       h(heading, { class: 'sign-word', lang: 'de' },
-        h('span', { class: 'sign-word-text' }, hyphenate(word.word, word.parts))
+        h('span', { class: 'sign-word-text' }, word.word)
       ),
       word.pronunciation ? h('span', { class: 'sign-sub' }, word.pronunciation) : null
     )
@@ -37,34 +37,32 @@ function strike() {
   return wrap;
 }
 
-// Sizes the word to fill the plate. Too long for the minimum size: switch to the
-// condensed cut, as real signs do for long place names; still too long: wrap,
-// breaking between the compound's parts.
+// Sizes the word to fill the plate on one line, always: the length is the joke.
+// Longer words switch to the condensed cut, as real signs do for long place
+// names, and then shrink as far as they need to.
 export function fitSign(sign) {
   const box = sign.querySelector('.sign-word');
   const text = box?.firstElementChild;
   const available = box?.clientWidth;
   if (!available) return;
 
-  const min = available < 420 ? 28 : 36;
-  const max = Math.max(min, Math.min(78, available / 5.2));
+  const comfortable = available < 420 ? 28 : 36;
+  const max = Math.max(comfortable, Math.min(78, available / 5.2));
   const measure = () => (100 * available * 0.98) / text.getBoundingClientRect().width;
 
-  box.classList.remove('is-condensed', 'is-wrapped', 'is-auto-hyphens');
-  box.classList.add('is-measuring');
+  box.classList.remove('is-condensed');
   box.style.fontSize = '100px';
   let size = measure();
-  if (size < min) {
+  if (size < comfortable) {
     box.classList.add('is-condensed');
     size = measure();
   }
-  if (size < min) {
-    box.classList.add('is-wrapped');
-    box.classList.toggle('is-auto-hyphens', !text.textContent.includes('­'));
-    size = min;
-  }
-  box.classList.remove('is-measuring');
-  box.style.fontSize = `${Math.floor(Math.min(size, max))}px`;
+  size = Math.min(size, max);
+  box.style.fontSize = `${Math.floor(size * 10) / 10}px`;
+
+  // Keep the pronunciation smaller than a very long word.
+  const sub = sign.querySelector('.sign-sub');
+  if (sub) sub.style.fontSize = size < 24 ? `${Math.max(11, size * 0.7)}px` : '';
 }
 
 const resizeObserver = typeof ResizeObserver === 'function'
@@ -82,6 +80,9 @@ export function observeSign(sign) {
   resizeObserver?.observe(box);
   document.fonts?.ready.then(() => fitSign(sign));
 }
+
+// The condensed cut only loads once a long word asks for it, so fit again then.
+document.fonts?.addEventListener?.('loadingdone', () => document.querySelectorAll('.sign').forEach(fitSign));
 
 // The one orchestrated moment: the word wipes onto the plate, then the entry
 // follows line by line.

@@ -1,27 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compoundBreaks, hyphenate, splitExample, ratingLabel, wordTitle } from '../assets/text.js';
+import { letterWidth, splitExample, ratingLabel, wordTitle } from '../assets/text.js';
 
-test('compoundBreaks finds part boundaries, including verbs and linking letters', () => {
-  const parts = [{ german: 'Schutzfolie' }, { german: 'abziehen' }, { german: 'Freude' }];
-  assert.deepEqual(compoundBreaks('Schutzfolienabziehfreude', parts), [12, 18]);
-  assert.equal(hyphenate('Schutzfolienabziehfreude', parts), 'Schutzfolien­abzieh­freude');
-});
-
-test('compoundBreaks handles a long seven-part word', () => {
-  const word = 'Montagmorgenbesprechungskameraeinschaltverweigerungsgemeinschaftsgefühl';
-  const parts = ['Montag', 'Morgen', 'Besprechung', 'Kamera', 'einschalten', 'Verweigerung', 'Gemeinschaftsgefühl']
-    .map(german => ({ german }));
-  const pieces = hyphenate(word, parts).split('­');
-  assert.deepEqual(pieces, ['Montag', 'morgen', 'besprechungs', 'kamera', 'einschalt', 'verweigerungs', 'gemeinschaftsgefühl']);
-});
-
-test('compoundBreaks skips parts it cannot find and never breaks at the edges', () => {
-  assert.deepEqual(compoundBreaks('Häuserblock', [{ german: 'Haus' }, { german: 'Block' }]), [6]);
-  assert.deepEqual(compoundBreaks('Wortspiel', [{ german: 'Wort' }, { german: 'Umlaut' }]), []);
-  assert.deepEqual(compoundBreaks('Eiweiß', [{ german: 'Ei' }, { german: 'weiß' }]), [2]);
-  assert.deepEqual(compoundBreaks('Kaffee', []), []);
-  assert.deepEqual(compoundBreaks('Kaffee', [{}, { german: null }]), []);
+test('letterWidth counts wide letters for more', () => {
+  assert.equal(letterWidth('auto'), 4);
+  assert.ok(letterWidth('MMWW') > letterWidth('Auto'));
+  assert.ok(letterWidth('Über') > letterWidth('über'));
 });
 
 test('splitExample separates the German sentence from the English translation', () => {
