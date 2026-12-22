@@ -1,6 +1,6 @@
 import { h } from './dom.js';
 import { socialCaption } from './caption.js';
-import { wordPath } from './text.js';
+import { EM_BOLD, letterWidth, wordPath } from './text.js';
 
 const PAGE_SIZE = 12;
 const TABS = {
@@ -18,9 +18,13 @@ const status = document.getElementById('status');
 const grid = document.getElementById('grid');
 const more = document.getElementById('more');
 const search = document.getElementById('search');
+const sort = document.getElementById('sort');
+const finder = document.getElementById('finder');
 
 let lists = null;
-let tab = 'review';
+// /social#all opens the plain list straight away, without loading any images.
+const tabFromUrl = () => (Object.hasOwn(TABS, location.hash.slice(1)) ? location.hash.slice(1) : 'review');
+let tab = tabFromUrl();
 let shown = PAGE_SIZE;
 
 async function api(body) {
@@ -118,9 +122,21 @@ function decisions(word) {
   ];
 }
 
+const day = word => {
+  const date = new Date(word.createdAt || Number(word.id));
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+};
+
+const row = word => h('li', { class: 'word-row' },
+  h('span', { class: 'word-row-word', style: `--ems: ${(letterWidth(word.word) * EM_BOLD).toFixed(2)}` },
+    h('a', { href: wordPath(word.word), target: '_blank', rel: 'noopener', lang: 'de' }, word.word)),
+  h('span', { class: 'word-row-concept' }, word.concept || ''),
+  h('span', { class: 'word-row-date' }, day(word)),
+  h('span', { class: 'word-row-action' }, actions(word))
+);
+
 const card = word => h('li', { class: 'social-card' },
-  tab === 'all' ? h('a', { class: 'social-word', href: wordPath(word.word), lang: 'de' }, word.word)
-    : h('img', { src: imageUrl(word, 'post'), alt: `${word.word}: ${word.definition || ''}`, width: 1080, height: 1350, loading: 'lazy' }),
+  h('img', { src: imageUrl(word, 'post'), alt: `${word.word}: ${word.definition || ''}`, width: 1080, height: 1350, loading: 'lazy' }),
   word.concept && h('p', { class: 'social-concept' }, 'Someone typed: ', h('q', {}, word.concept)),
   h('div', { class: 'social-actions' }, actions(word))
 );
@@ -129,10 +145,14 @@ const card = word => h('li', { class: 'social-card' },
 let cards = new Map();
 
 function render() {
-  const list = tab === 'all' ? lists.all.filter(matches) : lists[tab];
-  search.parentNode.hidden = tab !== 'all';
-  const visible = list.slice(0, shown);
-  const next = new Map(visible.map(word => [word.id, cards.get(word.id) || card(word)]));
+  const all = tab === 'all';
+  const list = all ? lists.all.filter(matches) : lists[tab];
+  if (all && sort.value === 'az') list.sort((a, b) => a.word.localeCompare(b.word, 'de'));
+  if (all && sort.value === 'long') list.sort((a, b) => b.word.length - a.word.length);
+  finder.hidden = !all;
+  grid.className = all ? 'word-rows' : 'social-grid';
+  const visible = all ? list : list.slice(0, shown);
+  const next = new Map(visible.map(word => [word.id, cards.get(word.id) || (all ? row(word) : card(word))]));
   cards.forEach((el, id) => { if (!next.has(id)) el.remove(); });
   [...next.values()].forEach((el, i) => { if (grid.children[i] !== el) grid.insertBefore(el, grid.children[i] || null); });
   cards = next;
@@ -140,13 +160,13 @@ function render() {
   tabs.replaceChildren(...Object.entries(TABS).map(([key, { label }]) =>
     h('button', { type: 'button', 'data-tab': key, 'aria-pressed': String(key === tab) }, `${label} (${lists[key].length})`)));
   status.textContent = list.length ? '' : TABS[tab].empty;
-  more.hidden = list.length <= shown;
+  more.hidden = list.length <= visible.length;
 }
 
 function showLogin() {
   login.hidden = false;
   tabs.hidden = true;
-  search.parentNode.hidden = true;
+  finder.hidden = true;
   more.hidden = true;
   grid.replaceChildren();
   cards = new Map();
@@ -177,21 +197,27 @@ login.addEventListener('submit', async e => {
   }
 });
 
-tabs.addEventListener('click', e => {
-  const next = e.target.closest('button')?.dataset.tab;
-  if (!next || next === tab) return;
+function openTab(next) {
+  if (next === tab || !lists) return;
   tab = next;
   shown = PAGE_SIZE;
   grid.replaceChildren();
   cards = new Map();
   render();
+}
+
+tabs.addEventListener('click', e => {
+  const next = e.target.closest('button')?.dataset.tab;
+  if (!next) return;
+  history.replaceState(null, '', `#${next}`);
+  openTab(next);
   tabs.querySelector('[aria-pressed="true"]').focus();
 });
 
-search.addEventListener('input', () => {
-  shown = PAGE_SIZE;
-  render();
-});
+addEventListener('hashchange', () => openTab(tabFromUrl()));
+
+search.addEventListener('input', render);
+sort.addEventListener('change', render);
 
 more.addEventListener('click', () => {
   shown += PAGE_SIZE;

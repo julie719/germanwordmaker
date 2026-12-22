@@ -15,8 +15,8 @@ local n = redis.call('INCR', KEYS[1])
 if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
 return n`;
 
-const forPage = ({ id, word, article, parts, definition, example, concept }) =>
-  ({ id, word, article, parts, definition, example, concept });
+const forPage = ({ id, word, article, parts, definition, example, concept, createdAt }) =>
+  ({ id, word, article, parts, definition, example, concept, createdAt });
 
 async function signIn(req, res) {
   const tries = await kv('eval', COUNT_SCRIPT, 1, `social-tries:${voterId(req)}`, String(TRY_WINDOW));
