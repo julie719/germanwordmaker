@@ -85,6 +85,13 @@ export async function listTop(offset, limit) {
   return { words: await hydrate(ids.map(keyOf)), nextOffset: ids.length === limit ? offset + limit : null };
 }
 
+// Every word without ratings, newest first, for the sitemap.
+export async function listAll() {
+  const keys = await kv('lrange', 'words', 0, -1);
+  if (!keys.length) return [];
+  return (await kv('mget', ...keys)).map(safeParse).filter(word => word?.word);
+}
+
 export async function findBySlug(slug) {
   const target = slugOf(slug);
   const indexed = await kv('get', `slug:${target}`);

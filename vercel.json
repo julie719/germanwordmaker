@@ -1,5 +1,14 @@
 {
+  "redirects": [
+    {
+      "source": "/:path((?!api/|_vercel/).*)",
+      "has": [{ "type": "host", "value": "germanwordmaker.vercel.app" }],
+      "destination": "https://www.germanwordmaker.com/:path",
+      "permanent": true
+    }
+  ],
   "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/word/:slug", "destination": "/api/page?slug=:slug" }
   ],
   "functions": {
