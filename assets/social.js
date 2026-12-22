@@ -1,12 +1,14 @@
 import { h } from './dom.js';
 import { socialCaption } from './caption.js';
+import { wordPath } from './text.js';
 
 const PAGE_SIZE = 12;
 const TABS = {
   review: { label: 'To review', empty: 'Nothing left to review.' },
   approved: { label: 'Approved', empty: 'No approved words waiting to be posted.' },
   posted: { label: 'Posted', empty: 'Nothing marked as posted yet.' },
-  skipped: { label: 'Skipped', empty: 'No skipped words.' }
+  skipped: { label: 'Skipped', empty: 'No skipped words.' },
+  all: { label: 'All words', empty: 'No words match.' }
 };
 
 const login = document.getElementById('login');
@@ -15,6 +17,7 @@ const tabs = document.getElementById('tabs');
 const status = document.getElementById('status');
 const grid = document.getElementById('grid');
 const more = document.getElementById('more');
+const search = document.getElementById('search');
 
 let lists = null;
 let tab = 'review';
@@ -67,7 +70,42 @@ async function decide(word, from, to) {
   }
 }
 
-function actions(word) {
+// The first click asks, the second removes. It forgets the first after a while.
+async function remove(word, control) {
+  if (!control.dataset.sure) {
+    control.dataset.sure = 'yes';
+    control.textContent = 'Remove for good?';
+    setTimeout(() => {
+      delete control.dataset.sure;
+      control.textContent = 'Remove from site';
+    }, 5000);
+    return;
+  }
+  control.disabled = true;
+  try {
+    await api({ id: word.id, remove: true });
+    for (const key of Object.keys(lists)) lists[key] = lists[key].filter(w => w.id !== word.id);
+    render();
+    status.textContent = `${word.word} was removed.`;
+  } catch (e) {
+    control.disabled = false;
+    status.textContent = `${word.word} wasn’t removed. ${e.message}`;
+    if (e.status === 401) showLogin();
+  }
+}
+
+// Search takes a word, part of what someone typed, or a pasted link.
+function matches(word) {
+  let query = search.value.trim();
+  try { query = decodeURIComponent(query.replace(/^\S*\/word\//, '').replace(/[/?#].*$/, '')); } catch {}
+  query = query.toLowerCase();
+  return !query || `${word.word} ${word.concept || ''}`.toLowerCase().includes(query);
+}
+
+const actions = word => [...decisions(word), button('Remove from site', e => remove(word, e.currentTarget), 'btn-quiet btn-danger')];
+
+function decisions(word) {
+  if (tab === 'all') return [];
   const move = (label, to, style) => button(label, () => decide(word, tab, to), style);
   if (tab === 'review') return [move('Approve', 'approved', 'btn-primary'), move('Skip', 'skipped')];
   if (tab === 'skipped') return [move('Back to review', 'review')];
@@ -81,7 +119,8 @@ function actions(word) {
 }
 
 const card = word => h('li', { class: 'social-card' },
-  h('img', { src: imageUrl(word, 'post'), alt: `${word.word}: ${word.definition || ''}`, width: 1080, height: 1350, loading: 'lazy' }),
+  tab === 'all' ? h('a', { class: 'social-word', href: wordPath(word.word), lang: 'de' }, word.word)
+    : h('img', { src: imageUrl(word, 'post'), alt: `${word.word}: ${word.definition || ''}`, width: 1080, height: 1350, loading: 'lazy' }),
   word.concept && h('p', { class: 'social-concept' }, 'Someone typed: ', h('q', {}, word.concept)),
   h('div', { class: 'social-actions' }, actions(word))
 );
@@ -90,7 +129,8 @@ const card = word => h('li', { class: 'social-card' },
 let cards = new Map();
 
 function render() {
-  const list = lists[tab];
+  const list = tab === 'all' ? lists.all.filter(matches) : lists[tab];
+  search.parentNode.hidden = tab !== 'all';
   const visible = list.slice(0, shown);
   const next = new Map(visible.map(word => [word.id, cards.get(word.id) || card(word)]));
   cards.forEach((el, id) => { if (!next.has(id)) el.remove(); });
@@ -106,6 +146,7 @@ function render() {
 function showLogin() {
   login.hidden = false;
   tabs.hidden = true;
+  search.parentNode.hidden = true;
   more.hidden = true;
   grid.replaceChildren();
   cards = new Map();
@@ -145,6 +186,11 @@ tabs.addEventListener('click', e => {
   cards = new Map();
   render();
   tabs.querySelector('[aria-pressed="true"]').focus();
+});
+
+search.addEventListener('input', () => {
+  shown = PAGE_SIZE;
+  render();
 });
 
 more.addEventListener('click', () => {

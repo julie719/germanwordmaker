@@ -1047,6 +1047,42 @@ a { color: inherit; }
 .legal a { text-underline-offset: 3px; }
 .legal-date { color: var(--muted); }
 
+/* ---------- Contact ---------- */
+
+.footer-links { display: inline-flex; gap: 18px; }
+
+.contact label {
+  display: block;
+  margin: 18px 0 6px;
+  font: 700 15px/1.4 var(--din);
+}
+
+.contact label span { font-weight: 400; color: var(--muted); }
+
+.contact input,
+.contact textarea {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  font: 400 17px/1.45 var(--serif);
+}
+
+.contact textarea { min-height: 160px; resize: vertical; }
+.contact .btn { margin-top: 16px; }
+
+/* Moved off screen rather than hidden, so bots still find it */
+.contact .contact-trap { position: absolute; left: -9999px; }
+
+.message { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.messages { margin: 0; padding: 0; list-style: none; }
+.message-from { margin: 0 0 6px; font: 400 14px/1.4 var(--din); color: var(--muted); }
+.message-text { margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.message-actions { display: flex; gap: 8px; }
+
 /* ---------- Reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {

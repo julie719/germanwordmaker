@@ -85,7 +85,7 @@ export default async function handler(req, res) {
       .jpeg({ quality: 92, chromaSubsampling: '4:4:4' })
       .toBuffer();
     res.setHeader('Content-Type', 'image/jpeg');
-    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=31536000');
+    res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400');
     res.status(200).send(jpeg);
   } catch (e) {
     console.error('Social render error:', e.message);
