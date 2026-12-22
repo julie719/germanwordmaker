@@ -50,6 +50,25 @@ export function splitExample(example = '') {
 
 export const wordPath = word => `/word/${encodeURIComponent(word)}`;
 
+// The page title leads with the feeling, since that is what people search for:
+// 'German word for “fear of missing out”: Verpassungsangst'
+const MAX_TITLE_CONCEPT = 70;
+
+export function wordTitle({ word, concept }) {
+  let feeling = String(concept || '')
+    .replace(/\s+/g, ' ')
+    .replace(/["“”„]/g, '')
+    .trim()
+    .replace(/[\s.,;:]+$/, '');
+  if (!feeling) return `${word} | German Word Maker`;
+  const chars = [...feeling];
+  if (chars.length > MAX_TITLE_CONCEPT) {
+    const cut = chars.slice(0, MAX_TITLE_CONCEPT).join('');
+    feeling = `${cut.replace(/\s+\S*$/, '').replace(/[\s.,;:]+$/, '')}…`;
+  }
+  return `German word for “${feeling}”: ${word}`;
+}
+
 export function ratingLabel({ avg = 0, count = 0 } = {}) {
   if (!count) return 'No ratings yet';
   return `${avg.toFixed(1)} from ${count} ${count === 1 ? 'rating' : 'ratings'}`;

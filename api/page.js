@@ -4,6 +4,8 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { findBySlug } from './_lib/store.js';
+import { SITE_URL } from './_lib/site.js';
+import { wordPath, wordTitle } from '../assets/text.js';
 
 let template;
 
@@ -34,14 +36,15 @@ export default async function handler(req, res) {
   const origin = `${req.headers['x-forwarded-proto'] || 'https'}://${req.headers['x-forwarded-host'] || req.headers.host}`;
   const meta = word
     ? [
-        `<title>${escapeHtml(word.word)} | German Word Maker</title>`,
+        `<title>${escapeHtml(wordTitle(word))}</title>`,
+        `<link rel="canonical" href="${SITE_URL}${wordPath(word.word)}" />`,
         `<meta name="description" content="${escapeHtml(word.definition || '')}" />`,
         `<meta property="og:title" content="${escapeHtml(word.word)}" />`,
         `<meta property="og:description" content="${escapeHtml(word.definition || '')}" />`,
         `<meta property="og:image" content="${origin}/api/og?slug=${encodeURIComponent(word.word)}" />`,
         '<meta property="og:image:width" content="1200" />',
         '<meta property="og:image:height" content="630" />',
-        `<meta property="og:url" content="${origin}/word/${encodeURIComponent(word.word)}" />`,
+        `<meta property="og:url" content="${SITE_URL}${wordPath(word.word)}" />`,
         '<meta property="og:type" content="article" />',
         '<meta name="twitter:card" content="summary_large_image" />'
       ].join('\n  ')

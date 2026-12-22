@@ -14,6 +14,7 @@ Static pages plus Vercel serverless functions, with no build step. Words come fr
 | `api/generate.js` | Makes a word with Claude, adds ElevenLabs audio, saves it |
 | `api/gallery.js` | `GET ?sort=new\|top&offset&limit`, the dictionary |
 | `api/word.js`, `api/page.js` | Word lookup (JSON), and the server-rendered word page with share tags |
+| `api/sitemap.js`, `robots.txt` | Sitemap of the homepage and word pages at `/sitemap.xml`. Words in `api/_lib/unlisted.js` are left out |
 | `api/rate.js` | `POST {id, stars}`, one vote per hashed IP per word |
 | `api/og.js` | Share image for a word (`?slug=`), rendered with `@vercel/og` |
 | `api/social.js` | Instagram and Facebook image for a word as a JPEG: `?slug=&format=post` (1080x1350) or `story` (1080x1920) |
@@ -36,6 +37,8 @@ The word goes on a German town sign (Ortsschild); everything else is set like a 
 | `RATING_SALT` | Optional. Salt for hashing voter IPs; defaults to the KV token |
 
 ## Deploys
+
+The official address is `https://www.germanwordmaker.com`. `germanwordmaker.vercel.app` redirects there (see `vercel.json`); preview addresses don't.
 
 Every push to `main` deploys to production on Vercel. Work on a branch.
 

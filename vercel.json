@@ -1,7 +1,16 @@
 {
+  "redirects": [
+    {
+      "source": "/:path((?!api/|_vercel/).*)",
+      "has": [{ "type": "host", "value": "germanwordmaker.vercel.app" }],
+      "destination": "https://www.germanwordmaker.com/:path",
+      "permanent": true
+    }
+  ],
   "rewrites": [
-    { "source": "/word/:slug", "destination": "/api/page?slug=:slug" },
-    { "source": "/social", "destination": "/social.html" }
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/social", "destination": "/social.html" },
+    { "source": "/word/:slug", "destination": "/api/page?slug=:slug" }
   ],
   "functions": {
     "api/page.js": { "includeFiles": "word.html" },
