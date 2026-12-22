@@ -11,7 +11,7 @@ Static pages plus Vercel serverless functions, with no build step. Words come fr
 | `index.html`, `word.html` | Page shells. `word.html` is a template that `api/page.js` fills in for `/word/<word>` |
 | `assets/` | CSS and native ES modules: `entry.js` (sign, entry, audio, stars, share), `home.js`, `word-page.js`, `text.js` (pure helpers) |
 | `fonts/` | Self-hosted D-DIN and Source Serif 4 (both SIL OFL, licenses alongside) |
-| `api/generate.js` | Makes a word with Claude, adds ElevenLabs audio, saves it |
+| `api/generate.js` | Makes a word with Claude, has a second Claude call check it against the rules in `api/_lib/moderate.js`, adds ElevenLabs audio, saves it |
 | `api/gallery.js` | `GET ?sort=new\|top&offset&limit`, the dictionary |
 | `api/word.js`, `api/page.js` | Word lookup (JSON), and the server-rendered word page with share tags |
 | `api/sitemap.js`, `robots.txt` | Sitemap of the homepage and word pages at `/sitemap.xml`. Words in `api/_lib/unlisted.js` are left out |
@@ -72,6 +72,7 @@ By default, Anthropic and ElevenLabs are mocked by `dev/mock-ai.mjs`. It returns
 | --- | --- |
 | `long` | a 71-letter word with 7 parts and long text (layout stress test) |
 | `refusal` | an `isRefusal` word, shown struck through and not saved |
+| `blocked`, `crisis` | what visitors see when the moderator stops a word |
 | `error` | an unparseable reply, which shows the error message |
 | `xss` | HTML, quotes and `%` in the definition, example and parts (escaping test) |
 | anything else | a random normal word |

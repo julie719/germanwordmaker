@@ -3,7 +3,7 @@
 //
 // Concept keywords pick a specific response: "long" (layout stress test),
 // "refusal" (isRefusal: true, not saved to the gallery), "error" (unparseable
-// reply, shows the error state), "xss" (HTML, quotes and % in every field).
+// reply, shows the error state), "blocked" and "crisis" (stopped by the moderator), "xss" (HTML, quotes and % in every field).
 // Anything else gets a random normal word.
 import http from 'node:http';
 import { readFileSync } from 'node:fs';
@@ -49,6 +49,12 @@ http.createServer(async (req, res) => {
 
   if (req.method === 'POST' && path === '/v1/messages') {
     const body = await readBody(req);
+    if (body.system?.includes('You are the moderator')) {
+      const idea = JSON.parse(body.messages[0].content).idea.toLowerCase();
+      const text = idea.includes('blocked') ? 'BLOCK' : idea.includes('crisis') ? 'CARE' : 'ALLOW';
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ content: [{ type: 'text', text }] }));
+    }
     const prompt = body.messages?.[0]?.content || '';
     const word = pickWord(prompt.split(':').slice(1).join(':'));
     const text = word ? JSON.stringify(word) : 'Sorry, I could not come up with anything.';
