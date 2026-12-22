@@ -64,7 +64,7 @@ export default async function handler(req, res) {
     res.setHeader('Content-Type', 'image/png');
     res.setHeader('Cache-Control', word === SITE_WORD && slug
       ? 's-maxage=60'
-      : 'public, max-age=86400, s-maxage=31536000, immutable');
+      : 'public, max-age=3600, s-maxage=86400');
     res.status(200).send(png);
   } catch (e) {
     console.error('OG render error:', e.message);

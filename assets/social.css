@@ -4,9 +4,9 @@
 .social .dict-title { margin: 40px 0 20px; }
 .social [hidden] { display: none; }
 
-.social-login label { display: block; margin-bottom: 6px; font: 700 15px/1.4 var(--din); }
+.social-login label, .social-search label { display: block; margin-bottom: 6px; font: 700 15px/1.4 var(--din); }
 .social-login-row { display: flex; gap: 8px; max-width: 420px; }
-.social-login input {
+.social-login input, .social-search input {
   flex: 1;
   min-width: 0;
   height: 40px;
@@ -17,6 +17,11 @@
   color: inherit;
   font: 400 16px/1 var(--din);
 }
+
+.social-search { max-width: 420px; margin-top: 24px; }
+.social-search input { width: 100%; }
+.social-word { font: 700 21px/1.25 var(--din); overflow-wrap: anywhere; }
+.social .btn-danger { color: var(--danger); }
 
 .social-tabs { display: flex; flex-wrap: wrap; gap: 4px 20px; border-bottom: 1px solid var(--line); }
 .social-tabs button {

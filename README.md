@@ -18,7 +18,7 @@ Static pages plus Vercel serverless functions, with no build step. Words come fr
 | `api/rate.js` | `POST {id, stars}`, one vote per hashed IP per word |
 | `api/og.js` | Share image for a word (`?slug=`), rendered with `@vercel/og` |
 | `api/social.js` | Instagram and Facebook image for a word as a JPEG: `?slug=&format=post` (1080x1350) or `story` (1080x1920) |
-| `social.html`, `api/approvals.js` | `/social`, a password-protected page to approve words for social media, download their images and copy a caption |
+| `social.html`, `api/approvals.js` | `/social`, a password-protected page to approve words for social media, download their images and copy a caption. Also removes any word from the site for good |
 | `api/speak.js`, `api/audio.js` | Audio playback and download |
 | `api/export.js` | CSV export, `?key=` must match `EXPORT_KEY` |
 | `terms.html` | Terms and conditions, at `/terms` |
