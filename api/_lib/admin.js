@@ -1,4 +1,4 @@
-// Password check for the private /social page. The password lives in
+// Password check for the private /social and /messages pages. The password lives in
 // SOCIAL_PASSWORD; the browser only keeps a signed cookie, never the password.
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
@@ -25,4 +25,4 @@ export function signedIn(req) {
 }
 
 export const signInCookie = () =>
-  `${COOKIE}=${token()}; Path=/api/approvals; Max-Age=${DAYS * 24 * 60 * 60}; HttpOnly; Secure; SameSite=Strict`;
+  `${COOKIE}=${token()}; Path=/api; Max-Age=${DAYS * 24 * 60 * 60}; HttpOnly; Secure; SameSite=Strict`;

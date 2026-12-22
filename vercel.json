@@ -9,6 +9,8 @@
   ],
   "rewrites": [
     { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/contact", "destination": "/contact.html" },
+    { "source": "/messages", "destination": "/messages.html" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/social", "destination": "/social.html" },
     { "source": "/word/:slug", "destination": "/api/page?slug=:slug" }

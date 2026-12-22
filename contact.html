@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact | German Word Maker</title>
+  <link rel="canonical" href="https://www.germanwordmaker.com/contact" />
+  <meta name="description" content="Get in touch with German Word Maker." />
+  <meta name="theme-color" content="#F4F4F2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#161716" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preload" href="/fonts/d-din-bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/source-serif-4-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script type="module" src="/assets/contact.js"></script>
+</head>
+<body>
+  <header class="site-header page">
+    <a class="wordmark" href="/"><span class="wordmark-sign" aria-hidden="true"></span>German Word Maker</a>
+  </header>
+
+  <main class="page legal">
+    <a class="back" href="/">← Back to the word maker</a>
+    <h1>Contact</h1>
+    <p>Got a question, or want a word removed? Send us a message. For a removal, include a link to the word.</p>
+
+    <form class="contact" id="contact">
+      <label for="email">Your email <span>(optional, if you'd like a reply)</span></label>
+      <input id="email" name="email" type="email" maxlength="200" autocomplete="email" />
+      <label for="message">Message</label>
+      <textarea id="message" name="message" maxlength="2000" required></textarea>
+      <div class="contact-trap" aria-hidden="true">
+        <label for="website">Leave this empty</label>
+        <input id="website" name="website" tabindex="-1" autocomplete="off" />
+      </div>
+      <p class="form-error" id="form-error" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Send</button>
+    </form>
+    <p id="sent" tabindex="-1" hidden>Thanks, your message was sent.</p>
+  </main>
+
+  <footer class="site-footer page">
+    <span class="made-by">An experiment by <a class="fw-logo" href="https://frameweave.com" target="_blank" rel="noopener" aria-label="Frame Weave"></a></span>
+    <span class="footer-links"><a href="/terms">Terms</a> <a href="/contact">Contact</a></span>
+  </footer>
+</body>
+</html>

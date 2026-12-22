@@ -20,7 +20,8 @@ export const limitsFor = (action, env = process.env) => ({
   audio: {
     perVisitor: positiveInt(env.AUDIO_PER_VISITOR_HOUR, 30),
     perSite: positiveInt(env.AUDIO_PER_DAY, 300)
-  }
+  },
+  contact: { perVisitor: 5, perSite: 50 }
 })[action];
 
 // Counting and setting the expiry must happen together, or a crash in between
@@ -51,14 +52,16 @@ export async function checkLimit(action, req, { counter = count, now = Date.now(
     if (await counter(`limit:${action}:${day}`, DAY) > perSite) {
       return {
         status: 429,
-        error: 'The word maker has hit its limit for today. Come back tomorrow.',
+        error: action === 'contact'
+          ? 'We’ve had too many messages today. Try again tomorrow.'
+          : 'The word maker has hit its limit for today. Come back tomorrow.',
         retryAfter: DAY - (seconds % DAY)
       };
     }
   } catch (e) {
     // Without working counters there is no cap on spending, so stop here.
     console.error('Limit error:', e.message);
-    return { status: 503, error: 'The word maker is unavailable right now. Try again in a moment.', retryAfter: 60 };
+    return { status: 503, error: 'This is unavailable right now. Try again in a moment.', retryAfter: 60 };
   }
   return null;
 }
