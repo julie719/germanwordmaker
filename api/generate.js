@@ -1,3 +1,4 @@
+import { overLimit } from './_lib/limit.js';
 import { saveWord } from './_lib/store.js';
 
 const MAX_CONCEPT_LENGTH = 200;
@@ -10,6 +11,8 @@ export default async function handler(req, res) {
   if (concept.length > MAX_CONCEPT_LENGTH) {
     return res.status(400).json({ error: `Keep it under ${MAX_CONCEPT_LENGTH} characters.` });
   }
+
+  if (await overLimit('word', req, res)) return;
 
   const anthropicUrl = process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com';
   const elevenLabsUrl = process.env.ELEVENLABS_BASE_URL || 'https://api.elevenlabs.io';

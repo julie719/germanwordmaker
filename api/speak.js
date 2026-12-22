@@ -1,3 +1,5 @@
+import { overLimit } from './_lib/limit.js';
+
 const MAX_TEXT_LENGTH = 300;
 
 export default async function handler(req, res) {
@@ -29,6 +31,7 @@ export default async function handler(req, res) {
   const { text } = req.body || {};
   if (!text || typeof text !== 'string') return res.status(400).json({ error: 'No text provided' });
   if (text.length > MAX_TEXT_LENGTH) return res.status(400).json({ error: 'Text too long' });
+  if (await overLimit('audio', req, res)) return;
 
   const response = await fetch(`${elevenLabsUrl}/v1/text-to-speech/${voiceId}`, {
     method: 'POST',
