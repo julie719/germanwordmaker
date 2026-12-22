@@ -1,6 +1,6 @@
 import { h } from './dom.js';
 import { socialCaption } from './caption.js';
-import { wordPath } from './text.js';
+import { EM_BOLD, letterWidth, wordPath } from './text.js';
 
 const PAGE_SIZE = 12;
 const TABS = {
@@ -128,7 +128,8 @@ const day = word => {
 };
 
 const row = word => h('li', { class: 'word-row' },
-  h('a', { class: 'word-row-word', href: wordPath(word.word), target: '_blank', rel: 'noopener', lang: 'de' }, word.word),
+  h('span', { class: 'word-row-word', style: `--ems: ${(letterWidth(word.word) * EM_BOLD).toFixed(2)}` },
+    h('a', { href: wordPath(word.word), target: '_blank', rel: 'noopener', lang: 'de' }, word.word)),
   h('span', { class: 'word-row-concept' }, word.concept || ''),
   h('span', { class: 'word-row-date' }, day(word)),
   h('span', { class: 'word-row-action' }, actions(word))
